@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lo Stato Territoriale Fiorentino (1300-1492)</title>
+    
+    <!-- Chosen Palette: Warm Neutrals with Medici Red and Gold accents (Cream, Dark Slate, Deep Red, Antique Gold) -->
+    <!-- Application Structure Plan: The SPA is structured as an interactive historical dashboard. It moves chronologically and thematically: Geopolitical Context -> The 14th Century Crisis -> Territorial Expansion -> The Medici Era -> The End of an Era. This narrative flow helps users understand the cause-and-effect relationship of historical events. Interactive timelines and tabbed interfaces allow deep dives into specific topics without overwhelming the main view. -->
+    <!-- Visualization & Content Choices: 
+         - Geopolitics -> Show Balance -> Doughnut Chart (Chart.js) -> Hover interaction -> Shows the "Five States" equilibrium conceptually. NO SVG.
+         - Trecento Crisis -> Show Decline/Recovery -> Bar Chart (Chart.js) -> Demonstrates conceptual demographic/economic impact of the Plague. NO SVG.
+         - Timeline -> Organize Events -> Interactive HTML List/Details -> Click to reveal -> Allows user-driven exploration of key dates. NO SVG.
+         - Medici Era -> Compare Policies -> Tabbed Interface -> Click to switch -> Compares Cosimo and Lorenzo cleanly. NO SVG. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'f-cream': '#f9f8f4',
+                        'f-dark': '#2c2a29',
+                        'f-red': '#8a2522',
+                        'f-gold': '#cba052',
+                        'f-stone': '#d9d4c9'
+                    },
+                    fontFamily: {
+                        'serif': ['"Merriweather"', 'serif'],
+                        'sans': ['"Open Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700;900&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background-color: #f9f8f4;
+            color: #2c2a29;
+            font-family: "Open Sans", sans-serif;
+        }
+        h1, h2, h3, h4, h5, .font-serif {
+            font-family: "Merriweather", serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #8a2522;
+            font-weight: 600;
+        }
+        .timeline-btn {
+            transition: all 0.3s ease;
+        }
+        .timeline-btn.active {
+            background-color: #8a2522;
+            color: #f9f8f4;
+            border-color: #8a2522;
+        }
+        .tab-btn {
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            border-bottom-color: #8a2522;
+            color: #8a2522;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-f-gold selection:text-f-dark">
+
+    <nav class="fixed top-0 w-full bg-f-cream border-b border-f-stone z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-serif font-black text-f-red tracking-tight">&#10048; Firenze</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8 text-sm uppercase tracking-wider font-semibold">
+                    <a href="#contesto" class="nav-link text-f-dark">Contesto</a>
+                    <a href="#crisi" class="nav-link text-f-dark">La Crisi</a>
+                    <a href="#espansione" class="nav-link text-f-dark">Espansione</a>
+                    <a href="#medici" class="nav-link text-f-dark">I Medici</a>
+                    <a href="#equilibrio" class="nav-link text-f-dark">L'Equilibrio</a>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <span class="text-xl font-bold text-f-dark">&#9776;</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center">
+        <h1 class="text-4xl md:text-6xl font-black text-f-dark mb-6 leading-tight">
+            Lo Stato Territoriale Fiorentino
+        </h1>
+        <p class="text-xl md:text-2xl text-f-red font-serif italic mb-8">
+            Dalla Città-Stato al Dominio Regionale (1300-1492)
+        </p>
+        <p class="text-lg text-gray-700 max-w-3xl mx-auto leading-relaxed">
+            Esplora le dinamiche economiche, militari e diplomatiche che hanno trasformato un comune medievale nella culla del Rinascimento e in una potenza regionale fondamentale per l'equilibrio della penisola italiana.
+        </p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 space-y-32">
+
+        <section id="contesto" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold font-serif text-f-dark mb-4">L'Italia del Quattrocento: Un Equilibrio Fragile</h2>
+                <div class="w-16 h-1 bg-f-gold mx-auto mb-6"></div>
+                <p class="text-gray-700 max-w-4xl mx-auto text-lg leading-relaxed">
+                    Questa sezione analizza il contesto geopolitico italiano. A differenza dell'Europa delle grandi monarchie nazionali, l'Italia era caratterizzata da un policentrismo frammentato. Il grafico sottostante rappresenta l'equilibrio teorico tra i "Cinque Stati" principali, un sistema in cui nessuna potenza doveva prevalere sulle altre.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center bg-white p-8 rounded-xl shadow-sm border border-f-stone">
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-f-red">Il Sistema dei "Cinque Stati"</h3>
+                    <ul class="space-y-4 text-gray-700">
+                        <li class="flex items-start">
+                            <span class="text-f-gold mr-3 text-xl">&#9679;</span>
+                            <div>
+                                <strong class="text-f-dark block">Assenza di una monarchia nazionale</strong>
+                                Mentre Francia e Inghilterra si unificavano, l'Italia rimaneva un mosaico di poteri, diventando vulnerabile.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-f-gold mr-3 text-xl">&#9679;</span>
+                            <div>
+                                <strong class="text-f-dark block">Il concetto di Stato Regionale</strong>
+                                Firenze, Milano, Venezia, lo Stato Pontificio e Napoli non erano solo città, ma "metropoli" che governavano periferie sottomesse.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-f-gold mr-3 text-xl">&#9679;</span>
+                            <div>
+                                <strong class="text-f-dark block">Il Policentrismo</strong>
+                                Una forza culturale (culla del Rinascimento) ma una profonda debolezza politica militare contro le invasioni straniere.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="chart-container">
+                        <canvas id="statesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="crisi" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold font-serif text-f-dark mb-4">Il Trecento: Tra Crisi e Rivolte</h2>
+                <div class="w-16 h-1 bg-f-gold mx-auto mb-6"></div>
+                <p class="text-gray-700 max-w-4xl mx-auto text-lg leading-relaxed">
+                    Questa sezione evidenzia gli shock economici e demografici del XIV secolo. Attraverso il grafico interattivo, possiamo concettualizzare l'impatto devastante del crollo bancario e della Peste Nera, eventi che paradossalmente posero le basi per l'accentramento oligarchico del potere.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <div class="col-span-1 lg:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-xl border-l-4 border-f-red shadow-sm">
+                        <h4 class="font-bold text-lg mb-2">&#10006; 1343-46: Il Crollo Bancario</h4>
+                        <p class="text-sm text-gray-600">Le grandi compagnie dei Bardi e Peruzzi falliscono a causa dei debiti non pagati dal Re d'Inghilterra. Un crash finanziario europeo.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border-l-4 border-f-dark shadow-sm">
+                        <h4 class="font-bold text-lg mb-2">&#9760; 1348: La Peste Nera</h4>
+                        <p class="text-sm text-gray-600">Una pandemia devastante dimezza la popolazione cittadina, portando però a una successiva riorganizzazione economica.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border-l-4 border-f-gold shadow-sm">
+                        <h4 class="font-bold text-lg mb-2">&#9876; 1378: Il Tumulto dei Ciompi</h4>
+                        <p class="text-sm text-gray-600">I lavoratori della lana si ribellano per ottenere diritti politici. La loro sconfitta consolida il potere della ricca borghesia mercantile.</p>
+                    </div>
+                </div>
+                <div class="col-span-1 lg:col-span-3 bg-white p-8 rounded-xl shadow-sm border border-f-stone flex flex-col justify-center">
+                    <h3 class="text-center font-bold text-gray-700 mb-4">Andamento Concettuale Economico-Demografico</h3>
+                    <div class="chart-container w-full h-full">
+                        <canvas id="crisisChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="espansione" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold font-serif text-f-dark mb-4">L'Espansione Territoriale e la Linea del Tempo</h2>
+                <div class="w-16 h-1 bg-f-gold mx-auto mb-6"></div>
+                <p class="text-gray-700 max-w-4xl mx-auto text-lg leading-relaxed">
+                    Esplora la cronologia interattiva sottostante per comprendere come Firenze, città dell'entroterra, si sia trasformata in potenza marittima e territoriale. Clicca sugli anni per scoprire gli eventi, dalle conquiste militari alle riforme amministrative cruciali.
+                </p>
+            </div>
+
+            <div class="bg-f-dark text-f-cream rounded-xl p-8 shadow-lg">
+                <div class="flex flex-wrap justify-center gap-3 mb-10" id="timeline-controls">
+                </div>
+
+                <div id="timeline-content" class="min-h-[250px] flex items-center justify-center text-center p-8 border-2 border-f-gold/30 rounded-lg bg-black/20">
+                    <div>
+                        <div class="text-5xl mb-4 text-f-gold">&#8593;</div>
+                        <h3 class="text-2xl font-serif text-f-gold mb-2">Seleziona una data</h3>
+                        <p class="text-gray-300">Clicca sui pulsanti in alto per esplorare gli eventi chiave della storia fiorentina.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="medici" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold font-serif text-f-dark mb-4">L'Ascesa dei Medici e lo Strumento del Potere</h2>
+                <div class="w-16 h-1 bg-f-gold mx-auto mb-6"></div>
+                <p class="text-gray-700 max-w-4xl mx-auto text-lg leading-relaxed">
+                    Questa sezione mette a confronto le figure cardine della famiglia Medici. Usa i tab per analizzare le differenze strategiche tra la "Cripto-Signoria" fondata da Cosimo il Vecchio e il potere principesco, diplomatico e culturale consolidato da Lorenzo il Magnifico.
+                </p>
+            </div>
+
+            <div class="bg-white border border-f-stone rounded-xl overflow-hidden shadow-sm">
+                <div class="flex flex-col sm:flex-row border-b border-f-stone bg-f-cream">
+                    <button class="tab-btn flex-1 py-4 px-6 text-center text-lg text-gray-600 font-semibold focus:outline-none active" data-target="tab-cosimo">
+                        Cosimo il Vecchio (dal 1434)
+                    </button>
+                    <button class="tab-btn flex-1 py-4 px-6 text-center text-lg text-gray-600 font-semibold focus:outline-none" data-target="tab-catasto">
+                        Il Catasto (1427)
+                    </button>
+                    <button class="tab-btn flex-1 py-4 px-6 text-center text-lg text-gray-600 font-semibold focus:outline-none" data-target="tab-lorenzo">
+                        Lorenzo il Magnifico (dal 1469)
+                    </button>
+                </div>
+
+                <div class="p-8 md:p-12 min-h-[350px]">
+                    <div id="tab-cosimo" class="tab-content block">
+                        <div class="flex items-center mb-6">
+                            <span class="text-4xl mr-4 text-f-red">&#9818;</span>
+                            <h3 class="text-2xl font-serif font-bold">La Cripto-Signoria di Cosimo</h3>
+                        </div>
+                        <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                            Nel 1434 inizia l'era dei Medici. La genialità di Cosimo fu di non dichiararsi mai "principe". Mantenne intatte le istituzioni repubblicane, ma le svuotò di significato controllando sistematicamente le liste di chi veniva eletto.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
+                            <div class="bg-f-cream p-5 rounded">
+                                <strong class="block text-f-dark mb-2">Governo Invisibile</strong>
+                                Governa attraverso uomini di fiducia, apparendo formalmente come un semplice e umile cittadino.
+                            </div>
+                            <div class="bg-f-cream p-5 rounded">
+                                <strong class="block text-f-dark mb-2">Diplomazia del Denaro</strong>
+                                Usa la sua immensa ricchezza come banchiere per comprare il consenso dei ceti poveri e finanziare lo Stato.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-catasto" class="tab-content hidden">
+                        <div class="flex items-center mb-6">
+                            <span class="text-4xl mr-4 text-f-gold">&#9997;</span>
+                            <h3 class="text-2xl font-serif font-bold">Una Rivoluzione Moderna: Il Catasto</h3>
+                        </div>
+                        <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                            Prima dell'ascesa definitiva di Cosimo, Firenze attua una riforma fondamentale. Il Catasto del 1427 fu il primo censimento fiscale basato sulla ricchezza reale delle famiglie e non su stime arbitrarie.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
+                            <div class="bg-f-cream p-5 rounded">
+                                <strong class="block text-f-dark mb-2">Stabilità Statale</strong>
+                                Garantì entrate certe alle casse dello Stato Territoriale, fondamentali per sostenere guerre e infrastrutture.
+                            </div>
+                            <div class="bg-f-cream p-5 rounded">
+                                <strong class="block text-f-dark mb-2">Arma Politica</strong>
+                                Divenne uno strumento per colpire le famiglie rivali con tasse altissime e favorire gli alleati politici.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-lorenzo" class="tab-content hidden">
+                        <div class="flex items-center mb-6">
+                            <span class="text-4xl mr-4 text-f-red">&#10026;</span>
+                            <h3 class="text-2xl font-serif font-bold">L'Apogeo: Lorenzo l'Ago della Bilancia</h3>
+                        </div>
+                        <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                            Sopravvissuto alla letale <strong>Congiura dei Pazzi (1478)</strong>, Lorenzo consolida un potere quasi assoluto. Diventa il custode dell'equilibrio italiano, usando la diplomazia e l'arte per mantenere Firenze al centro della scacchiera europea.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
+                            <div class="bg-f-cream p-5 rounded">
+                                <strong class="block text-f-dark mb-2">Diplomazia e Pace</strong>
+                                Senza possedere un grande esercito, governa l'Italia bilanciando le alleanze per impedire l'egemonia di Milano o Napoli.
+                            </div>
+                            <div class="bg-f-cream p-5 rounded">
+                                <strong class="block text-f-dark mb-2">Mecenatismo (Soft Power)</strong>
+                                L'arte del Rinascimento (Botticelli, Leonardo) viene usata come propaganda per dimostrare la superiorità fiorentina.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="equilibrio" class="scroll-mt-24">
+            <div class="bg-f-red text-white p-10 md:p-16 rounded-2xl shadow-xl relative overflow-hidden">
+                <div class="absolute -right-20 -top-20 text-9xl opacity-10 font-serif">&#10048;</div>
+                <div class="relative z-10 max-w-3xl">
+                    <h2 class="text-3xl md:text-5xl font-serif font-bold mb-6">1454 &mdash; 1492: L'Equilibrio e la Fine</h2>
+                    <p class="text-xl text-f-stone mb-8 italic">Dalla Pace di Lodi al crollo del mondo rinascimentale.</p>
+                    
+                    <div class="space-y-6 text-lg text-white/90">
+                        <p>
+                            <strong>La Pace di Lodi (1454):</strong> Dopo la spaventosa caduta di Costantinopoli, gli Stati italiani fermarono le ostilità interne creando la <em>Lega Italica</em>. Nacque la diplomazia moderna con ambasciatori stabili, garantendo 40 anni di stabilità.
+                        </p>
+                        <p>
+                            <strong>La Fine di un'Epoca (1492):</strong> La morte di Lorenzo il Magnifico spezzò istantaneamente l'equilibrio. Senza la sua mediazione, il sistema implose.
+                        </p>
+                        <p>
+                            Due anni dopo (1494), la discesa del re francese Carlo VIII dimostrò definitivamente che i piccoli Stati regionali italiani non potevano competere militarmente con le superpotenze monarchiche europee, segnando l'inizio di una lunga dominazione straniera.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-f-dark text-f-cream py-10 border-t-4 border-f-gold">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <h3 class="font-serif text-2xl mb-4 text-f-gold">&#10048; Firenze</h3>
+            <p class="text-gray-400 text-sm max-w-xl mx-auto">
+                Lo Stato territoriale fiorentino dimostra come l'intelligenza finanziaria e diplomatica possano trasformare una città in una potenza storica, gettando le basi per il futuro Granducato di Toscana.
+            </p>
+            <p class="mt-8 text-xs text-gray-500 uppercase tracking-widest">Esplorazione Storica Interattiva</p>
+        </div>
+    </footer>
+
+    <script>
+        const timelineData = [
+            { year: '1348', title: 'Peste Nera', type: 'Crisi', desc: 'Un impatto demografico devastante che riduce drasticamente la popolazione, innescando però mutamenti nelle dinamiche salariali e sociali.' },
+            { year: '1378', title: 'Tumulto dei Ciompi', type: 'Rivolta', desc: 'I lavoratori salariati della lana tentano di ottenere diritti politici. La dura repressione favorisce il ritorno dell\'oligarchia mercantile.' },
+            { year: '1406', title: 'Conquista di Pisa', type: 'Espansione', desc: 'L\'evento strategico più importante: Firenze smette di essere isolata nell\'entroterra e ottiene finalmente il suo sbocco sul mare.' },
+            { year: '1421', title: 'Acquisto di Livorno', type: 'Espansione', desc: 'Acquistata dai genovesi. Livorno diventerà il polmone commerciale e marittimo per le rotte internazionali fiorentine.' },
+            { year: '1427', title: 'Istituzione del Catasto', type: 'Riforma', desc: 'Primo censimento fiscale basato sulla ricchezza reale. Strumento di giustizia fiscale ma anche potente arma politica contro gli oppositori.' },
+            { year: '1434', title: 'Egemonia di Cosimo', type: 'Politica', desc: 'Inizia l\'era dei Medici. Cosimo instaura una "Cripto-Signoria", svuotando di potere le istituzioni repubblicane senza abolirle.' },
+            { year: '1454', title: 'Pace di Lodi', type: 'Diplomazia', desc: 'Firma dell\'accordo che cristallizza i confini italiani, creando la Lega Italica e inaugurando l\'era della diplomazia residente.' },
+            { year: '1478', title: 'Congiura dei Pazzi', type: 'Politica', desc: 'Attentato nel Duomo organizzato dai rivali. Giuliano muore, Lorenzo si salva e reagisce instaurando un potere assoluto.' },
+            { year: '1492', title: 'Morte di Lorenzo', type: 'Declino', desc: 'Scompare "l\'ago della bilancia". L\'equilibrio italiano si rompe, aprendo la strada alla futura invasione francese (1494).' }
+        ];
+
+        function initTimeline() {
+            const controlsContainer = document.getElementById('timeline-controls');
+            const contentContainer = document.getElementById('timeline-content');
+
+            timelineData.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'timeline-btn px-4 py-2 rounded-full border border-f-stone text-f-stone font-bold hover:bg-f-red hover:text-white hover:border-f-red text-sm sm:text-base';
+                btn.innerText = item.year;
+                btn.onclick = () => {
+                    document.querySelectorAll('.timeline-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    let icon = '&#9899;';
+                    if(item.type === 'Crisi' || item.type === 'Rivolta') icon = '&#9888;';
+                    if(item.type === 'Espansione') icon = '&#9875;';
+                    if(item.type === 'Politica' || item.type === 'Riforma') icon = '&#10026;';
+                    if(item.type === 'Diplomazia') icon = '&#9993;';
+                    if(item.type === 'Declino') icon = '&#10006;';
+
+                    contentContainer.innerHTML = `
+                        <div class="animate-[fadeIn_0.5s_ease-in-out]">
+                            <div class="text-4xl text-f-gold mb-3">${icon}</div>
+                            <h3 class="text-3xl font-serif text-white mb-2">${item.year}: ${item.title}</h3>
+                            <span class="inline-block px-3 py-1 bg-f-red/30 text-f-gold text-xs uppercase tracking-widest rounded-full mb-4">${item.type}</span>
+                            <p class="text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">${item.desc}</p>
+                        </div>
+                    `;
+                };
+                controlsContainer.appendChild(btn);
+            });
+        }
+
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    contents.forEach(c => {
+                        c.classList.remove('block');
+                        c.classList.add('hidden');
+                    });
+
+                    tab.classList.add('active');
+                    const targetId = tab.getAttribute('data-target');
+                    const targetContent = document.getElementById(targetId);
+                    targetContent.classList.remove('hidden');
+                    targetContent.classList.add('block');
+                });
+            });
+        }
+
+        function initCharts() {
+            Chart.defaults.font.family = '"Open Sans", sans-serif';
+            Chart.defaults.color = '#555';
+
+            const ctxStates = document.getElementById('statesChart').getContext('2d');
+            new Chart(ctxStates, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Firenze', 'Milano', 'Venezia', 'S. Pontificio', 'Napoli'],
+                    datasets: [{
+                        data: [20, 20, 20, 20, 20],
+                        backgroundColor: [
+                            '#8a2522', 
+                            '#2c2a29', 
+                            '#cba052', 
+                            '#d9d4c9', 
+                            '#6b705c'  
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 20, font: { size: 13 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': Perno dell\'Equilibrio';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctxCrisis = document.getElementById('crisisChart').getContext('2d');
+            new Chart(ctxCrisis, {
+                type: 'bar',
+                data: {
+                    labels: ['1300 (Prosperità)', '1348 (Peste/Crisi)', '1400 (Ripresa)', '1450 (Pace di Lodi)', '1492 (Apogeo/Fine)'],
+                    datasets: [{
+                        label: 'Indice Concettuale di Stabilità Demografico-Economica',
+                        data: [100, 40, 75, 95, 110],
+                        backgroundColor: [
+                            '#d9d4c9',
+                            '#2c2a29',
+                            '#cba052',
+                            '#8a2522',
+                            '#8a2522'
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            display: false 
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    return context[0].label.split(' (')[0];
+                                },
+                                label: function(context) {
+                                    let desc = '';
+                                    if(context.dataIndex === 1) desc = 'Crollo demografico ed economico.';
+                                    if(context.dataIndex === 3) desc = 'Stabilità garantita dalla Lega Italica.';
+                                    if(context.dataIndex === 4) desc = 'Massimo splendore prima del collasso.';
+                                    return desc;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        tailwind.config.theme.extend.keyframes = {
+            fadeIn: {
+                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTimeline();
+            initTabs();
+            initCharts();
+        });
+    </script>
+</body>
+</html>
